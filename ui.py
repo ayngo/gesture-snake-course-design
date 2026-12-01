@@ -47,7 +47,7 @@ def draw_game(screen, snake_body, food_pos, score, color_set):
     # 画食物
     pygame.draw.rect(screen, RED, (food_pos[0], food_pos[1], 20, 20))
     # 渲染分数文字
-    font = pygame.font.SysFont(None, 35)
+    font = pygame.font.Font(None, 35)
     score_text = font.render(f"Score: {score}", True, WHITE)
     screen.blit(score_text, (10, 10))
     # 更新画面
@@ -57,7 +57,7 @@ def draw_game(screen, snake_body, food_pos, score, color_set):
 def draw_start_text(screen, color_set):
     """绘制开始提示文字：按空格开始游戏"""
     BLACK, WHITE, RED, GREEN, GRID_COLOR, GRID_SIZE = color_set
-    font = pygame.font.SysFont(None, 45)
+    font = pygame.font.Font(None, 45)
     text = font.render("Press SPACE to Start", True, WHITE)
     screen.blit(text, (120, 170))
     pygame.display.update()
@@ -66,7 +66,7 @@ def draw_start_text(screen, color_set):
 def draw_gameover_text(screen, color_set, score):
     """绘制游戏结束文字，显示最终分数"""
     BLACK, WHITE, RED, GREEN, GRID_COLOR, GRID_SIZE = color_set
-    font = pygame.font.SysFont(None, 45)
+    font = pygame.font.Font(None, 45)
     text1 = font.render("Game Over!", True, RED)
     text2 = font.render(f"Final Score: {score}", True, WHITE)
     screen.blit(text1, (200, 140))
@@ -87,11 +87,44 @@ if __name__ == "__main__":
     screen, clock, color = ui_init()
     test_snake = [(100,100), (80,100), (60,100)]
     test_food = (200,200)
+    test_score = 10
+    state = "start"
+    # 提前加载字体，防止闪退
+    try:
+        font35 = pygame.font.SysFont("simhei", 35)
+        font45 = pygame.font.SysFont("simhei", 45)
+    except:
+        font35 = pygame.font.Font(None, 35)
+        font45 = pygame.font.Font(None, 45)
+
     while True:
         event_list = get_ui_event()
         for e in event_list:
             if e.type == pygame.QUIT:
                 pygame.quit()
                 exit()
-        draw_game(screen, test_snake, test_food, 10, color)
+            if e.type == pygame.KEYDOWN:
+                if e.key == pygame.K_SPACE:
+                    if state == "start":
+                        state = "run"
+                    elif state == "run":
+                        state = "over"
+                    elif state == "over":
+                        state = "start"
+
+        if state == "start":
+            BLACK, WHITE, RED, GREEN, GRID_COLOR, GRID_SIZE = color
+            text = font45.render("Press SPACE to Start", True, WHITE)
+            screen.blit(text, (120, 170))
+            pygame.display.update()
+        elif state == "run":
+            draw_game(screen, test_snake, test_food, test_score, color)
+        elif state == "over":
+            BLACK, WHITE, RED, GREEN, GRID_COLOR, GRID_SIZE = color
+            text1 = font45.render("Game Over!", True, RED)
+            text2 = font45.render(f"Final Score: {test_score}", True, WHITE)
+            screen.blit(text1, (200, 140))
+            screen.blit(text2, (170, 190))
+            pygame.display.update()
+
         clock.tick(30)
