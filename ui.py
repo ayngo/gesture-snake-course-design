@@ -50,28 +50,30 @@ def draw_game(screen, snake_body, food_pos, score, color_set):
     font = pygame.font.Font(None, 35)
     score_text = font.render(f"Score: {score}", True, WHITE)
     screen.blit(score_text, (10, 10))
-    # 更新画面
-    pygame.display.update()
 
 
 def draw_start_text(screen, color_set):
     """绘制开始提示文字：按空格开始游戏"""
     BLACK, WHITE, RED, GREEN, GRID_COLOR, GRID_SIZE = color_set
+    screen.fill(BLACK)   # 清空整个画布，解决文字重叠
     font = pygame.font.Font(None, 45)
     text = font.render("Press SPACE to Start", True, WHITE)
     screen.blit(text, (120, 170))
-    pygame.display.update()
+    # 删掉 pygame.display.update()，统一在render之后更新
+
 
 
 def draw_gameover_text(screen, color_set, score):
     """绘制游戏结束文字，显示最终分数"""
     BLACK, WHITE, RED, GREEN, GRID_COLOR, GRID_SIZE = color_set
+    screen.fill(BLACK)   # 清空画布
     font = pygame.font.Font(None, 45)
     text1 = font.render("Game Over!", True, RED)
     text2 = font.render(f"Final Score: {score}", True, WHITE)
     screen.blit(text1, (200, 140))
     screen.blit(text2, (170, 190))
-    pygame.display.update()
+    # 删掉 pygame.display.update()
+
 
 
 def get_ui_event():
@@ -81,14 +83,47 @@ def get_ui_event():
     """
     return pygame.event.get()
 
+def render(state, frame, gesture_status, screen, color_set):
+    """
+    【对外统一接口，文档S0冻结】
+    :param state: dict，包含 snake, food, score, status
+    :param frame: OpenCV摄像头帧，S1传None，S2再绘制摄像头小窗
+    :param gesture_status: str，手势检测状态，S1暂不使用
+    :param screen: pygame画布，来自ui_init()
+    :param color_set: 颜色集合，来自ui_init()
+    """
+    # 从state字典取出数据
+    snake_body = state["snake"]
+    food_pos = state["food"]
+    score = state["score"]
+    status = state["status"]
+
+    # S1 仅做判空防御，不绘制摄像头；S2再来填充绘制逻辑
+    if frame is not None:
+        pass
+
+    # 根据游戏状态，调用已经写好的绘制函数
+    if status == "ready":
+        draw_start_text(screen, color_set)
+    elif status == "playing":
+        draw_game(screen, snake_body, food_pos, score, color_set)
+    elif status == "gameover":
+        draw_gameover_text(screen, color_set, score)
+    pygame.display.update()
+
+
 
 # 本地自测代码
 if __name__ == "__main__":
     screen, clock, color = ui_init()
-    test_snake = [(100,100), (80,100), (60,100)]
-    test_food = (200,200)
-    test_score = 10
-    state = "start"
+    # 模拟外部传进来的state（模拟game模块输出）
+    mock_state = {
+    "snake": [(100, 100), (80, 100), (60, 100)],
+    "food": (200, 200),
+    "score": 10,
+    "status": "ready"   # 允许取值 ready / playing / gameover
+    }
+
     # 提前加载字体，防止闪退
     try:
         font35 = pygame.font.SysFont("simhei", 35)
@@ -104,27 +139,14 @@ if __name__ == "__main__":
                 pygame.quit()
                 exit()
             if e.type == pygame.KEYDOWN:
-                if e.key == pygame.K_SPACE:
-                    if state == "start":
-                        state = "run"
-                    elif state == "run":
-                        state = "over"
-                    elif state == "over":
-                        state = "start"
-
-        if state == "start":
-            BLACK, WHITE, RED, GREEN, GRID_COLOR, GRID_SIZE = color
-            text = font45.render("Press SPACE to Start", True, WHITE)
-            screen.blit(text, (120, 170))
-            pygame.display.update()
-        elif state == "run":
-            draw_game(screen, test_snake, test_food, test_score, color)
-        elif state == "over":
-            BLACK, WHITE, RED, GREEN, GRID_COLOR, GRID_SIZE = color
-            text1 = font45.render("Game Over!", True, RED)
-            text2 = font45.render(f"Final Score: {test_score}", True, WHITE)
-            screen.blit(text1, (200, 140))
-            screen.blit(text2, (170, 190))
-            pygame.display.update()
+              if e.key == pygame.K_SPACE:
+                  if mock_state["status"] == "ready":
+                        mock_state["status"] = "playing"
+                  elif mock_state["status"] == "playing":
+                        mock_state["status"] = "gameover"
+                  elif mock_state["status"] == "gameover":
+                        mock_state["status"] = "ready"
+        # 调用标准对外接口，frame=None S1不使用摄像头
+        render(mock_state, frame=None, gesture_status="未检测到手", screen=screen, color_set=color)
 
         clock.tick(30)
