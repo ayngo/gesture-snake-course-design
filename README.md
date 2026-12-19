@@ -64,7 +64,7 @@ python main.py
 - 主分支：`main`（只放可运行版本）
 - 功能分支：`feature/hand`（成员 A）、`feature/game`（成员 B）、`feature/ui`（成员 C）
 - 提交格式：`feat(hand): 添加掌心平滑`、`fix(game): 修复食物生成在蛇身上`
-- 每个功能分支通过合并请求合入 `main`，至少队长 + 一位成员确认
+- 每个功能分支通过合并请求合入 `main`，由队长确认
 
 ## AI 辅助说明
 
